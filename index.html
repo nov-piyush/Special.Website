@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>✦ A Beautiful Surprise</title>
+<style>
+/* ── FONTS ── */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap');
+
+/* ── RESET & BASE ── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#050505;touch-action:none;-webkit-user-select:none;user-select:none}
+
+/* ── ROTATE SCREEN ── */
+#rotate-screen{
+  position:fixed;inset:0;background:#050505;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+  z-index:9999;
+}
+.ri-icon{width:78px;height:78px;animation:nudge 2.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:rotate(0deg)}30%{transform:rotate(-15deg)}70%{transform:rotate(15deg)}}
+.ri-text{ color:rgba(255,255,255,0.45); font-family:-apple-system,sans-serif; font-size:13px; font-weight:300; letter-spacing:.22em; text-transform:uppercase; }
+
+/* ── PRE-START SCREEN ── */
+#pre-start { position: fixed; inset: 0; background: #050505; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
+#pre-start.exit { opacity: 0; transform: scale(1.1); filter: blur(8px); pointer-events: none; transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
+.pre-msg-card { padding: 14px 32px; border-radius: 12px; }
+.pre-msg-text { font-family: -apple-system, sans-serif; font-size: 14px; font-weight: 300; letter-spacing: 0.05em; color: rgba(255, 255, 255, 0.95); white-space: nowrap; position: relative; z-index: 1; }
+.pre-btn-card { padding: 14px 40px; cursor: pointer; border-radius: 12px; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
+.pre-btn-card:active { transform: scale(0.95); }
+.pre-btn-text { font-family: -apple-system, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: #fff; position: relative; z-index: 1; }
+
+/* ── ORIGINAL SCENE (GPU Optimized & Hang Free) ── */
+#scene{position:fixed;inset:0;width:100%;height:100%;display:none;overflow:hidden}
+#scene.active{display:block}
+
+#bg-canvas,#trail-canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#bg-canvas{z-index:0}
+
+/* ORIGINAL WIPES RESTORED EXACTLY */
+#green-wipe, #final-wipe {
+  position: absolute; top: 50%; left: 50%; width: 40px; height: 40px;
+  margin: -20px 0 0 -20px; border-radius: 50%;
+  transform: scale(0); transform-origin: center center; pointer-events: none;
+  will-change: transform;
+}
+#green-wipe {
+  background-color: #2F5D50; transition: transform 3.5s cubic-bezier(0.6, 0.05, 0.15, 1); z-index: 1; 
+}
+#final-wipe {
+  background: radial-gradient(circle, #613b82 0%, #301847 100%);
+  transition: transform 3.5s cubic-bezier(0.6, 0.01, 0.05, 1); z-index: 8;
+}
+
+#trail-canvas{z-index:2}
+
+/* HARDWARE ACCELERATED SVG CONTAINER */
+#main-svg{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  z-index:3;overflow:visible;
+  transform-origin: 50% 50%; 
+  will-change: transform, opacity;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  transform: translateZ(0); 
+}
+
+/* ── GLOBAL UI CARD (CLEAN PURE GLASS) ── */
+.gc{
+  position:relative;overflow:hidden;
+  border-radius:12px;
+  background:rgba(255,255,255,0.07);
+  backdrop-filter:blur(26px) saturate(180%); -webkit-backdrop-filter:blur(26px) saturate(180%);
+  border:1px solid rgba(255,255,255,0.21);
+  box-shadow: 0 16px 40px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.2), inset 0 -1px 0 rgba(0,0,0,.1);
+  transition:background .3s,box-shadow .3s,transform .15s;
+}
+.gc::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:44%;
+  background:linear-gradient(to bottom,rgba(255,255,255,.1) 0%,transparent 100%);
+  border-radius:12px 12px 0 0;pointer-events:none;
+}
+
+/* ── SCENE 1 ENTER CARD ── */
+#enter-card{
+  position:fixed; transform:translateX(-50%) translateY(8px);
+  opacity:0; pointer-events:none; z-index:10;
+  transition:opacity .85s cubic-bezier(.25,.46,.45,.94),transform .85s cubic-bezier(.25,.46,.45,.94);
+}
+#enter-card.visible{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:all}
+#enter-btn { padding: 12px 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.gc-label { font-size: clamp(10px, 1.2vw, 12px); font-family:-apple-system,sans-serif; font-weight:500; letter-spacing:.32em; text-transform:uppercase; position:relative; z-index:1; }
+
+.gc-shine{
+  position:absolute;top:0;height:100%;width:52%;left:-60%;
+  background:linear-gradient(to right,transparent 0%,rgba(255,255,255,.11) 50%,transparent 100%);
+  transform:skewX(-10deg);
+}
+#enter-card.visible .gc-shine {animation:shine .95s cubic-bezier(.25,.46,.45,.94) forwards;animation-delay:.35s}
+@keyframes shine{from{left:-60%}to{left:115%}}
+
+@keyframes twk{from{opacity:.12}to{opacity:.88}}
+
+/* ── UI ELEMENTS (PART 2) ── */
+.ui-layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+.ui-element { opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
+.ui-element.visible { opacity: 1; pointer-events: all; }
+
+#p2-top-msg {
+  position: absolute; top: 7%; left: 50%; transform: translateX(-50%);
+  padding: 10px 24px; width: auto; white-space: nowrap; 
+}
+.cursive-text {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(24px, 3vw, 30px); font-weight: 500; letter-spacing: 2px; 
+  color: rgba(255,255,255,0.95); position: relative; z-index: 1;
+}
+
+#p2-controls { position: absolute; bottom: 12%; left: 50%; width: 0; height: 0; }
+
+#p2-sensor {
+  position: absolute; left: -60px; top: -60px; 
+  width: 120px; height: 120px;
+  cursor: pointer; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  touch-action: none; -webkit-tap-highlight-color: transparent;
+  z-index: 20;
+}
+#p2-sensor::after {
+  content: ''; position: absolute; inset: -20px; border-radius: 50%;
+  background: rgba(0,0,0,0.001); z-index: 10;
+}
+
+.heart-svg {
+  width: 65%; height: 65%; overflow: visible;
+  position: relative; z-index: 1; 
+  filter: drop-shadow(0 6px 8px rgba(0,0,0,0.4));
+  transition: filter 0.3s ease, transform 0.2s ease;
+}
+#p2-sensor:active .heart-svg { transform: scale(0.92); }
+#p2-sensor.scanning .heart-svg {
+  filter: drop-shadow(0 0 25px rgba(100, 255, 180, 0.6));
+  transform: scale(0.95);
+}
+.heart-outline { fill: none; stroke: rgba(255,255,255,0.5); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.fp-lines path, .fp-lines use { fill: none; stroke: rgba(255,255,255,0.65); stroke-width: 2; stroke-linecap: round; }
+.heart-fill { fill: rgba(255,255,255,0.9); opacity: 0; transition: opacity 0.2s; }
+
+.ripple-layer { position: absolute; inset: -40px; pointer-events: none; z-index: 0; }
+.ripple {
+  position: absolute; top: 45%; left: 50%;
+  width: 50px; height: 50px; background: transparent;
+  border: 1.5px solid rgba(255,255,255,0.4); border-radius: 50%;
+  transform: translate(-50%, -50%) scale(1); opacity: 0;
+}
+#p2-sensor.scanning .ripple { animation: rippleAnim 1.4s infinite cubic-bezier(0.2, 0.6, 0.4, 1); }
+#p2-sensor.scanning .ripple:nth-child(2) { animation-delay: 0.45s; }
+#p2-sensor.scanning .ripple:nth-child(3) { animation-delay: 0.9s; }
+@keyframes rippleAnim { 0% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(4); opacity: 0; } }
+
+#p2-hint-card { position: absolute; left: 85px; top: -22px; white-space: nowrap; padding: 14px 26px; }
+.bold-sf-text {
+  font-family: -apple-system, sans-serif;
+  font-weight: 700; font-size: clamp(10px, 1.2vw, 12px); letter-spacing: .15em;
+  text-transform: uppercase; color: rgba(255,255,255,0.95); position: relative; z-index: 1;
+}
+
+/* ORIGINAL LOTUS ANIMATION LOGIC RESTORED EXACTLY */
+#lotus-petals {
+  transform-origin: 0px 0px;
+  will-change: transform;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ── PART 3 ADDITIONS (RESIZED & FREE SPACE ALL AROUND) ──
+   ═══════════════════════════════════════════════════════════ */
+#part3 {
+  position: fixed; inset: 0; z-index: 60;
+  opacity: 0; pointer-events: none; transition: opacity 1.5s ease;
+  overflow: hidden; perspective: 1200px; will-change: opacity;
+}
+#part3.visible { opacity: 1; pointer-events: all; }
+
+#p3-sparkles { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.p3-sparkle { position: absolute; background: white; border-radius: 50%; animation: floatSparkle linear infinite; opacity: 0; }
+@keyframes floatSparkle { 0% { transform: translateY(0) scale(1); opacity: 0; } 20% { opacity: 0.6; } 80% { opacity: 0.6; } 100% { transform: translateY(-100px) scale(0.5); opacity: 0; } }
+
+/* ENVELOPE SYSTEM SCALER (Slightly adjusted Top to leave room for hint below) */
+#envelope-scaler {
+  position: absolute; left: 50%; top: 46%;
+  transform: translate(-50%, -50%) translateZ(0);
+  width: min(70vw, 340px); height: min(48vw, 220px); 
+  z-index: 2;
+  will-change: transform, opacity;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+
+/* ENVELOPE SVG LAYERS */
+.env-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.env-layer svg { width: 100%; height: 100%; overflow: visible; }
+.svg-shadow { filter: drop-shadow(0 15px 25px rgba(0,0,0,0.35)); }
+
+/* SAGE GREEN COLOR PALETTE & STROKES */
+.env-back-fill { fill: #7E917A; } 
+.env-flap-fill { fill: #97A993; stroke: #687A65; stroke-width: 1.5; stroke-linejoin: round; }
+.env-top-fill { fill: #A5B6A1; stroke: #687A65; stroke-width: 1.5; stroke-linejoin: round; }
+.env-btm-fill { fill: #8CA088; stroke: #687A65; stroke-width: 1.5; stroke-linejoin: round; }
+
+/* ── HINT UI (SAFELY POSITIONED AT BOTTOM 10%, NO OVERLAP) ── */
+#p3-hint-wrapper {
+  position: absolute; bottom: 10%; left: 0; width: 100%;
+  z-index: 10; display: flex; justify-content: center;
+  transition: opacity 0.5s ease;
+}
+#p3-hint-card {
+  max-width: 85vw;
+  background: rgba(255,255,255,0.12); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.3); border-radius: 12px;
+  padding: 8px 16px; color: rgba(255,255,255,0.95);
+  font-family: 'Playfair Display', serif; font-size: clamp(12px, 1.4vw, 14px); letter-spacing: 0.5px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px;
+}
+.hint-highlight { font-style: italic; font-weight: 600; color: #ffebf0; }
+
+#drag-key {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: -apple-system, sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 1px;
+  cursor: grab; padding: 3px 8px; margin: 0 4px;
+  background: rgba(255,255,255,0.25); border-radius: 6px;
+  border: 1px dashed rgba(255,255,255,0.6); position: relative;
+  touch-action: none; user-select: none; z-index: 20; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: background 0.2s, transform 0.2s;
+}
+#drag-key:hover { background: rgba(255,255,255,0.35); }
+
+/* THE LETTER (Scaled Down for Lots of Free Space) */
+#letter-card {
+  position: absolute; left: 50%; top: 50%;
+  width: 75vw; max-width: 720px; 
+  height: auto; max-height: 85vh; 
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+  border: 1px solid rgba(255,255,255,0.4); border-radius: 20px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(255,255,255,0.2);
+  
+  /* Reduced Padding & Gap to fit comfortably */
+  padding: 35px 40px; 
+  display: flex; gap: 30px; align-items: center;
+  
+  transform: translate(-50%, -50%) scale(0.35) translateZ(0);
+  opacity: 0; pointer-events: none; z-index: 2;
+  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1.05), opacity 0.8s ease;
+  overflow: hidden;
+  will-change: transform, opacity;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+
+/* LETTER ANIMATION STATES */
+#letter-card.slide-up { transform: translate(-50%, -180%) scale(0.40) translateZ(0); opacity: 1; }
+#letter-card.revealed { transform: translate(-50%, -50%) scale(1) translateZ(0); opacity: 1; pointer-events: all; box-shadow: 0 30px 80px rgba(0,0,0,0.4); }
+
+.glass-shine-p3 { position: absolute; top: -100%; left: -100%; width: 300%; height: 300%; background: linear-gradient(135deg, transparent 45%, rgba(255,255,255,0.25) 50%, transparent 55%); animation: glassShineAnim 7s infinite; pointer-events: none; z-index: 5; }
+@keyframes glassShineAnim { 0%, 20% { transform: translate(-50%, -50%); } 100% { transform: translate(50%, 50%); } }
+
+/* ENVELOPE FRONT & FLAP */
+#env-front { z-index: 3; pointer-events: none; }
+#env-flap { z-index: 4; transform-origin: top; transition: transform 0.9s cubic-bezier(0.3, 0, 0.1, 1); pointer-events: none; will-change: transform; }
+#env-flap.open { transform: rotateX(180deg); }
+
+#envelope-scaler.fade-down { transition: transform 1s ease, opacity 1s ease; transform: translate(-50%, 50vh) scale(0.8) translateZ(0); opacity: 0; }
+
+/* CUTE ATTRACTIVE HEART LOCK (Exactly in center of envelope) */
+#heart-lock-container {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 55px; height: 55px;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 5; transition: transform 0.2s;
+  will-change: transform;
+}
+.cute-heart-path { fill: url(#softPinkHeart); stroke: #ffffff; stroke-width: 2.5; stroke-linejoin: round; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15)); }
+.lock-icon-group { stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+#lock-shackle { transition: transform 0.4s cubic-bezier(0.4, 2, 0.2, 1); }
+
+@keyframes cuteWiggle { 0%, 100% { transform: translate(-50%, -50%) rotate(0deg) scale(1.1); } 25% { transform: translate(-50%, -50%) rotate(-10deg) scale(1.1); } 75% { transform: translate(-50%, -50%) rotate(10deg) scale(1.1); } }
+@keyframes popOut { 0% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; filter: brightness(1.2); } 50% { transform: translate(-50%, -50%) scale(1.4); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(0); opacity: 0; } }
+
+#heart-lock-container.wiggling { animation: cuteWiggle 0.4s ease-in-out; }
+#heart-lock-container.popping { animation: popOut 0.5s forwards ease-in; }
+#heart-lock-container.popping #lock-shackle { transform: translateY(-8px); }
+
+/* ── LETTER INTERNAL LAYOUT (Proper 4:5 Photo & Scaled Text) ── */
+.letter-left { 
+  flex: 0 0 auto; 
+  width: 35%; max-width: 180px; /* Reduced width for more space */
+  display: flex; flex-direction: column; align-items: center; justify-content: center; 
+}
+.letter-right { 
+  flex: 1; display: flex; flex-direction: column; justify-content: center; 
+  padding-bottom: 20px; 
+}
+
+/* STRICT 4:5 Top-To-Bottom Aspect Ratio */
+.photo-box {
+  width: 100%; 
+  aspect-ratio: 4 / 5; 
+  border-radius: 10px;
+  background: rgba(255,255,255,0.1); box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  overflow: hidden; border: 2px solid rgba(255,255,255,0.3); position: relative;
+}
+.photo-box img { width: 100%; height: 100%; object-fit: cover; }
+.photo-caption { margin-top: 12px; font-family: 'Great Vibes', cursive; color: rgba(255,255,255,0.95); font-size: clamp(18px, 2vw, 22px); text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+
+/* PERFECT TYPOGRAPHY & SAFE SPACING */
+.letter-title { 
+  font-family: 'Playfair Display', serif; font-weight: 700; font-size: clamp(20px, 3.5vw, 30px); 
+  text-transform: uppercase; color: #ffffff; text-shadow: 0 2px 8px rgba(0,0,0,0.2); 
+  margin-top: 5px; margin-bottom: 10px; line-height: 1.2; position: relative; z-index: 6; 
+}
+.letter-divider { width: 40px; height: 2px; background: rgba(255,255,255,0.5); margin-bottom: 15px; border-radius: 2px; }
+
+.letter-body { 
+  font-family: 'Cormorant', serif; font-size: clamp(14px, 1.8vw, 17px); line-height: 1.6; 
+  color: rgba(255,255,255,0.95); margin-bottom: clamp(10px, 2vw, 15px); position: relative; z-index: 6; text-shadow: 0 1px 3px rgba(0,0,0,0.15); 
+}
+.letter-body strong { font-weight: 600; font-size: 105%; }
+
+/* Signature Block Restyled - Small & Elegant */
+.signature-block { position: relative; z-index: 6; display: flex; flex-direction: column; gap: 2px; margin-top: 10px; margin-bottom: 5px; }
+.sig-with-love { font-family: 'Cormorant', serif; font-size: clamp(14px, 1.8vw, 17px); font-style: italic; color: rgba(255,255,255,0.9); }
+.sig-name { font-family: 'Great Vibes', cursive; font-size: clamp(18px, 2.2vw, 24px); color: rgba(255,255,255,0.95); margin-left: 10px; }
+
+.continue-btn {
+  position: absolute; bottom: 20px; right: 25px; 
+  background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4);
+  backdrop-filter: blur(10px); border-radius: 8px; padding: 8px 18px;
+  font-family: -apple-system, sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.5px;
+  color: white; cursor: pointer; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 10;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1); outline: none;
+}
+.continue-btn:hover { transform: translateY(-2px) scale(1.03); background: rgba(255,255,255,0.25); box-shadow: 0 8px 20px rgba(255,255,255,0.2); }
+.continue-btn:active { transform: translateY(1px) scale(0.97); }
+
+</style>
+</head>
+<body>
+
+<!-- ROTATE INSTRUCTION -->
+<div id="rotate-screen">
+  <svg class="ri-icon" viewBox="0 0 78 78" fill="none"><rect x="24" y="11" width="30" height="52" rx="6.5" stroke="rgba(255,255,255,.52)" stroke-width="2.4" fill="none"/><rect x="30" y="55" width="18" height="3.5" rx="1.75" fill="rgba(255,255,255,.32)"/><rect x="30" y="15" width="18" height="3.5" rx="1.75" fill="rgba(255,255,255,.32)"/><path d="M65 22 A28 28 0 0 0 31 8" stroke="rgba(255,255,255,.52)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-dasharray="4.5 3"/><path d="M62 15 L65 22 L72 19" stroke="rgba(255,255,255,.52)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <p class="ri-text">Rotate your phone</p>
+</div>
+
+<!-- PRE-START SCREEN -->
+<div id="pre-start">
+  <div class="gc pre-msg-card"><span class="pre-msg-text">A Special Moment Crafted Just For You.</span></div>
+  <div class="gc pre-btn-card" onmouseover="playHoverSound()" onclick="playClickSound(); initApp()"><span class="pre-btn-text">Experience</span></div>
+</div>
+
+<!-- SINGLE MAIN SCENE -->
+<div id="scene">
+  <canvas id="bg-canvas"></canvas>
+  <div id="green-wipe"></div>
+  <canvas id="trail-canvas"></canvas>
+  
+  <svg id="main-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="ff-glow" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b1"/><feGaussianBlur in="SourceGraphic" stdDeviation="10" result="b2"/><feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="leaf-depth" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="rgba(0,0,0,0.65)"/></filter>
+      <filter id="pdepth" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="rgba(40,0,15,0.4)" result="s1"/><feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="rgba(0,0,0,0.3)" result="s2"/><feMerge><feMergeNode in="s2"/><feMergeNode in="s1"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <radialGradient id="leaf-grad" cx="0" cy="0" r="220" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#06120b"/><stop offset="35%" stop-color="#143621"/><stop offset="75%" stop-color="#28613d"/><stop offset="100%" stop-color="#3d8f59"/></radialGradient>
+      <linearGradient id="pg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#4a081d"/><stop offset="30%" stop-color="#a83060"/><stop offset="75%" stop-color="#eeaac4"/><stop offset="100%" stop-color="#ffffff"/></linearGradient>
+      <linearGradient id="pg2" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#5e0c27"/><stop offset="30%" stop-color="#bc4878"/><stop offset="75%" stop-color="#f4bcd4"/><stop offset="100%" stop-color="#ffffff"/></linearGradient>
+      <linearGradient id="pg3" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#6e1434"/><stop offset="30%" stop-color="#cf6090"/><stop offset="75%" stop-color="#f9ccde"/><stop offset="100%" stop-color="#ffffff"/></linearGradient>
+      <radialGradient id="sg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffe468"/><stop offset="100%" stop-color="#ff7b00"/></radialGradient>
+      <radialGradient id="cg" cx="40%" cy="35%" r="55%"><stop offset="0%" stop-color="#ffffff"/><stop offset="25%" stop-color="#ffea5c"/><stop offset="60%" stop-color="#ff9900"/><stop offset="100%" stop-color="#b32400"/></radialGradient>
+      <path id="h-path" d="M50,85 C20,60 10,40 10,25 C10,10 25,5 38,15 C45,20 50,25 50,25 C50,25 55,20 62,15 C75,5 90,10 90,25 C90,40 80,60 50,85 Z"/>
+      <clipPath id="h-clip"><use href="#h-path"/></clipPath>
+      <clipPath id="fill-clip"><rect id="clip-rect" x="0" y="100" width="100" height="100"/></clipPath>
+    </defs>
+    <g id="stars-g"></g>
+    <g id="lotus-outer" transform="translate(960,540)" opacity="0"><g id="lotus-inner" transform="scale(.01)"></g></g>
+    <g id="firefly-g" transform="translate(960,1160)"><circle id="ff-outer" r="22" fill="rgba(255,232,110,.07)"/><circle r="9" fill="rgba(255,228,118,.2)"/><circle r="3.8" fill="#fff8c0"/><circle r="1.8" fill="white" filter="url(#ff-glow)"/></g>
+  </svg>
+
+  <div id="final-wipe"></div>
+
+  <div class="ui-layer">
+    <div id="enter-card">
+      <div class="gc" id="enter-btn" onmouseover="playHoverSound()" onclick="playClickSound(); handleEnter()">
+        <div class="gc-shine"></div><span class="gc-label">Enter</span>
+      </div>
+    </div>
+    <div id="p2-top-msg" class="ui-element gc"><span class="cursive-text">A Beautiful Surprise Awaits</span></div>
+    <div id="p2-controls" class="ui-element">
+      <div id="p2-sensor">
+        <div class="ripple-layer"><div class="ripple"></div><div class="ripple"></div><div class="ripple"></div></div>
+        <svg viewBox="0 0 100 100" class="heart-svg">
+          <g class="fp-lines" clip-path="url(#h-clip)"><use href="#h-path" transform="translate(50, 46.5) scale(0.85) translate(-50, -46.5)"/><use href="#h-path" transform="translate(50, 46.5) scale(0.70) translate(-50, -46.5)"/><use href="#h-path" transform="translate(50, 46.5) scale(0.55) translate(-50, -46.5)"/><use href="#h-path" transform="translate(50, 46.5) scale(0.40) translate(-50, -46.5)"/><use href="#h-path" transform="translate(50, 46.5) scale(0.25) translate(-50, -46.5)"/><use href="#h-path" transform="translate(50, 46.5) scale(0.10) translate(-50, -46.5)"/></g>
+          <use href="#h-path" class="heart-outline"/><use href="#h-path" class="heart-fill" id="heart-fill" clip-path="url(#fill-clip)"/>
+        </svg>
+      </div>
+      <div id="p2-hint-card" class="gc"><span class="bold-sf-text">Hold the heart for 3 seconds</span></div>
+    </div>
+  </div>
+
+  <!-- ── PART 3 (BEAUTIFUL ENVELOPE & LETTER) ── -->
+  <div id="part3">
+    <div id="p3-sparkles"></div>
+    
+    <!-- ENVELOPE SCALER SYSTEM -->
+    <div id="envelope-scaler" class="svg-shadow">
+      
+      <svg style="position:absolute; width:0; height:0;">
+        <defs>
+          <pattern id="sageFloral" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
+            <path d="M20,20 C35,5 45,20 20,40 C-5,20 5,5 20,20 Z" fill="rgba(255,255,255,0.08)"/>
+            <path d="M60,60 C75,45 85,60 60,80 C35,60 45,45 60,60 Z" fill="rgba(255,255,255,0.06)"/>
+            <circle cx="40" cy="40" r="3" fill="rgba(255,255,255,0.09)"/>
+            <circle cx="20" cy="70" r="2" fill="rgba(255,255,255,0.07)"/>
+            <circle cx="70" cy="20" r="2" fill="rgba(255,255,255,0.07)"/>
+          </pattern>
+        </defs>
+      </svg>
+
+      <!-- LAYER 1: Envelope Back -->
+      <div id="env-back" class="env-layer" style="z-index: 1;">
+        <svg viewBox="0 0 460 300" preserveAspectRatio="none">
+          <rect x="0" y="0" width="460" height="300" rx="10" class="env-back-fill" />
+          <rect x="0" y="0" width="460" height="300" rx="10" fill="url(#sageFloral)" />
+        </svg>
+      </div>
+
+      <!-- LAYER 2: Envelope Front Flaps -->
+      <div id="env-front" class="env-layer" style="z-index: 3;">
+        <svg viewBox="0 0 460 300" preserveAspectRatio="none">
+          <path d="M0,0 Q 80,100 210,150 L0,300 Z" class="env-flap-fill" />
+          <path d="M0,0 Q 80,100 210,150 L0,300 Z" fill="url(#sageFloral)" />
+          <path d="M460,0 Q 380,100 250,150 L460,300 Z" class="env-flap-fill" />
+          <path d="M460,0 Q 380,100 250,150 L460,300 Z" fill="url(#sageFloral)" />
+          <path d="M0,300 Q 230,130 460,300 Z" class="env-btm-fill" />
+          <path d="M0,300 Q 230,130 460,300 Z" fill="url(#sageFloral)" />
+        </svg>
+      </div>
+
+      <!-- LAYER 3: Animated Elegant Curved Top Flap -->
+      <div id="env-flap" class="env-layer" style="z-index: 4;">
+        <svg viewBox="0 0 460 180" preserveAspectRatio="none">
+          <path d="M0,0 L0,10 Q 230,220 460,10 L460,0 Z" class="env-top-fill" />
+          <path d="M0,0 L0,10 Q 230,220 460,10 L460,0 Z" fill="url(#sageFloral)" />
+        </svg>
+      </div>
+
+      <!-- LAYER 4: Cute Red Heart Lock -->
+      <div id="heart-lock-container" style="z-index: 5;">
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+          <defs>
+            <radialGradient id="softPinkHeart" cx="40%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ff6b8b"/>
+              <stop offset="60%" stop-color="#e61c56"/>
+              <stop offset="100%" stop-color="#b80f3d"/>
+            </radialGradient>
+          </defs>
+          <path d="M50,90 C15,60 5,35 10,20 C15,5 35,5 50,18 C65,5 85,5 90,20 C95,35 85,60 50,90 Z" class="cute-heart-path" />
+          <g transform="translate(36, 30)" class="lock-icon-group">
+            <g id="lock-shackle">
+              <path d="M8,12 V7 C8,3 20,3 20,7 V12" />
+            </g>
+            <rect x="5" y="12" width="18" height="14" rx="3" fill="#ffffff"/>
+            <line x1="14" y1="17" x2="14" y2="21" stroke="#e61c56" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- HINT UI (Positioned safely at Bottom 10%) -->
+    <div id="p3-hint-wrapper">
+      <div id="p3-hint-card">
+        <span class="hint-highlight">Find the</span>
+        <span id="drag-key" onpointerdown="playClickSound()">KEY</span>
+        <span class="hint-highlight">hidden in this message</span>
+      </div>
+    </div>
+
+    <!-- LETTER (Scaled perfectly to ensure Free Space around it) -->
+    <div id="letter-card">
+      <div class="glass-shine-p3"></div>
+      
+      <div class="letter-left">
+        <div class="photo-box">
+          <img src="your-photo.jpg" alt="Birthday Photo">
+        </div>
+        <div class="photo-caption">Forever Precious</div>
+      </div>
+      
+      <div class="letter-right">
+        <h1 class="letter-title">HAPPIEST BIRTHDAY</h1>
+        <div class="letter-divider"></div>
+        <p class="letter-body">Dear <strong>Anvi</strong>,<br><br>Today is a reminder of how special you are. I hope your day is filled with smiles, boundless joy, and beautiful moments that stay in your heart forever.</p>
+        
+        <div class="signature-block">
+          <span class="sig-with-love">With love,</span>
+          <span class="sig-name">— Piyush</span>
+        </div>
+        
+        <button class="continue-btn" onmouseover="playHoverSound()" onclick="playClickSound(); triggerPart4()">Continue &rarr;</button>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  STATE & REFS
+// ═══════════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const scene = $('scene'); const preStart = $('pre-start');
+const bgCvs = $('bg-canvas'); const trailCvs = $('trail-canvas');
+const mainSvg = $('main-svg'); const starsG = $('stars-g');
+const lotusOuter = $('lotus-outer'); const lotusInner = $('lotus-inner');
+const fireflyG = $('firefly-g'); const ffOuter = $('ff-outer');
+const bgCtx = bgCvs.getContext('2d'); const trailCtx = trailCvs.getContext('2d');
+
+let audioCtx = null; let appInitialized = false; let sceneStarted = false;
+let rafId = null; let sceneTime = 0; let lastFrameTs = null;
+let bloomStarted = false; let cardShown = false; let lastSparkle = 0;
+let currentPhase = 0; 
+
+let cachedLeaves = []; let cachedPetals =[]; let cachedPollen = [];
+const trail =[]; const MAX_TRAIL = 38;
+const VW = 1920, VH = 1080;
+const LX = 960, LY = 540; const CARD_Y = 820; 
+const T_LAND = 5.5; const T_BLOOM = 2.0; const T_BG_DUR = 2.85;
+
+// ═══════════════════════════════════════════════════════════
+//  MATH & UTILS
+// ═══════════════════════════════════════════════════════════
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lerp = (a,b,t) => a + (b - a) * clamp(t, 0, 1);
+const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const interpRGB = (a,b,t) => a.map((v, i) => Math.round(lerp(v, b[i], t)));
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  bgCvs.width = trailCvs.width = w; bgCvs.height = trailCvs.height = h;
+  if(currentPhase === 1) { const p = svgToScreen(LX, CARD_Y); $('enter-card').style.left = p.x + 'px'; $('enter-card').style.top = p.y + 'px'; }
+}
+function svgToScreen(sx,sy) {
+  const r = mainSvg.getBoundingClientRect(); const sc = Math.max(r.width / VW, r.height / VH);
+  const ox = (r.width - VW * sc) / 2; const oy = (r.height - VH * sc) / 2;
+  return { x: r.left + sx * sc + ox, y: r.top + sy * sc + oy };
+}
+function tryFS() { const el = document.documentElement; const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen; if(req) req.call(el, { navigationUI: 'hide' }).catch(() => {}); }
+
+function checkOrientation() {
+  if (window.innerWidth > window.innerHeight) {
+    $('rotate-screen').style.display = 'none';
+    if (!appInitialized) { preStart.style.display = 'flex'; } 
+    else { scene.classList.add('active'); if (!rafId && sceneStarted && currentPhase === 1) { lastFrameTs = null; rafId = requestAnimationFrame(loop); } }
+  } else {
+    $('rotate-screen').style.display = 'flex'; preStart.style.display = 'none'; scene.classList.remove('active');
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; lastFrameTs = null; }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  START UP LOGIC
+// ═══════════════════════════════════════════════════════════
+function initApp() {
+  if (appInitialized) return;
+  appInitialized = true; initAudio(); tryFS();
+  preStart.classList.add('exit');
+  setTimeout(() => { preStart.style.display = 'none'; startScene(); }, 1500);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  HIGH-QUALITY AUDIO ENGINE
+// ═══════════════════════════════════════════════════════════
+function initAudio() { if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume(); return; } try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
+
+function playOsc(type, f1, f2, dur, vol) {
+  if (!audioCtx) return; let t = audioCtx.currentTime;
+  let o = audioCtx.createOscillator(); let g = audioCtx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur);
+}
+
+function playHoverSound() { initAudio(); playOsc('sine', 600, 300, 0.15, 0.03); }
+function playClickSound() { initAudio(); playOsc('sine', 800, 1200, 0.1, 0.05); }
+
+function sparkle() {
+  if (!audioCtx) return; let t = audioCtx.currentTime;[1650+Math.random()*550, 2050+Math.random()*450].forEach(f => {
+    let o = audioCtx.createOscillator(); let g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f*0.68, t+0.22);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.018, t+0.002); g.gain.exponentialRampToValueAtTime(0.0001, t+0.3);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+0.3);
+  });
+}
+
+function chime() {
+  if (!audioCtx) return;[523.25, 659.25, 783.99, 880, 1046.5].forEach((f, i) => {
+    let t = audioCtx.currentTime + (i*0.11);
+    let o = audioCtx.createOscillator(); let g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.042, t+0.022); g.gain.exponentialRampToValueAtTime(0.0001, t+2.1);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+2.1);
+  });
+}
+
+let dragHumOsc = null, dragHumGain = null;
+function startDragSound() {
+  if (!audioCtx) return; dragHumOsc = audioCtx.createOscillator(); dragHumGain = audioCtx.createGain();
+  dragHumOsc.type = 'triangle'; dragHumOsc.frequency.value = 200;
+  dragHumGain.gain.setValueAtTime(0, audioCtx.currentTime); dragHumGain.gain.linearRampToValueAtTime(0.02, audioCtx.currentTime + 0.1);
+  dragHumOsc.connect(dragHumGain); dragHumGain.connect(audioCtx.destination); dragHumOsc.start();
+}
+function stopDragSound() { if (dragHumGain) { dragHumGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.15); setTimeout(() => { if (dragHumOsc) dragHumOsc.stop(); }, 200); } }
+
+function playUnlockPop() {
+  if (!audioCtx) return; let t = audioCtx.currentTime;
+  playOsc('sine', 400, 1200, 0.2, 0.1); setTimeout(() => playOsc('sine', 1200, 2400, 0.3, 0.08), 100);
+}
+
+function playPaperSwish() {
+  if (!audioCtx) return; let bs = audioCtx.sampleRate * 1; let buf = audioCtx.createBuffer(1, bs, audioCtx.sampleRate); let d = buf.getChannelData(0);
+  for(let i=0;i<bs;i++) d[i] = Math.random()*2-1; let n = audioCtx.createBufferSource(); n.buffer = buf;
+  let f = audioCtx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.0;
+  f.frequency.setValueAtTime(300, audioCtx.currentTime); f.frequency.exponentialRampToValueAtTime(2000, audioCtx.currentTime+0.5);
+  let g = audioCtx.createGain(); g.gain.setValueAtTime(0, audioCtx.currentTime);
+  g.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime+0.2); g.gain.linearRampToValueAtTime(0, audioCtx.currentTime+0.7);
+  n.connect(f); f.connect(g); g.connect(audioCtx.destination); n.start();
+}
+
+function playRevealChime() {
+  if (!audioCtx) return;[523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((f, i) => {
+    let t = audioCtx.currentTime + (i*0.08); let o = audioCtx.createOscillator(); let g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t+0.03); g.gain.exponentialRampToValueAtTime(0.001, t+1.5);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+1.5);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  LOTUS & STARS BUILD
+// ═══════════════════════════════════════════════════════════
+function petalPath(len, wid) { const h = wid / 2; return `M0,0 C${-h},${-len*.27} ${-h*.62},${-len*.73} 0,${-len} C${h*.62},${-len*.73} ${h},${-len*.27} 0,0Z`; }
+
+function buildLotus() {
+  let leaves = `<g filter="url(#leaf-depth)">`;
+  leaves += `<path d="M0,0 C80,30 180,-20 160,-120 C140,-220 20,-220 0,-180 C-20,-220 -140,-220 -160,-120 C-180,-20 -80,30 0,0 Z" fill="url(#leaf-grad)" transform="rotate(45) scale(0.92)" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" opacity="0" class="lotus-leaf"/>`;
+  leaves += `<path d="M0,0 C80,30 180,-20 160,-120 C140,-220 20,-220 0,-180 C-20,-220 -140,-220 -160,-120 C-180,-20 -80,30 0,0 Z" fill="url(#leaf-grad)" transform="rotate(135) scale(0.88)" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" opacity="0" class="lotus-leaf"/>`;
+  leaves += `<path d="M0,0 C80,30 180,-20 160,-120 C140,-220 20,-220 0,-180 C-20,-220 -140,-220 -160,-120 C-180,-20 -80,30 0,0 Z" fill="url(#leaf-grad)" transform="rotate(225) scale(0.92)" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" opacity="0" class="lotus-leaf"/>`;
+  leaves += `<path d="M0,0 C80,30 180,-20 160,-120 C140,-220 20,-220 0,-180 C-20,-220 -140,-220 -160,-120 C-180,-20 -80,30 0,0 Z" fill="url(#leaf-grad)" transform="rotate(315) scale(0.88)" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" opacity="0" class="lotus-leaf"/>`;
+  leaves += `</g>`;
+
+  let petals = '';
+  const rings = [[8, 158, 74, 30, 'pg1', 0],[7, 118, 56, 15, 'pg2', 12],[6, 80, 40, 6, 'pg3', 22]];
+  rings.forEach(([cnt, len, wid, dist, gid, rot]) => {
+    petals += `<g filter="url(#pdepth)">`;
+    for(let i = 0; i < cnt; i++) {
+      const ang = (360 / cnt) * i + rot;
+      const rad = ang * Math.PI / 180;
+      const tx = (Math.sin(rad) * dist).toFixed(2);
+      const ty = (-Math.cos(rad) * dist).toFixed(2);
+      petals += `<path d="${petalPath(len, wid)}" fill="url(#${gid})" stroke="rgba(255,255,255,0.85)" stroke-width="1.2" transform="translate(${tx},${ty}) rotate(${ang.toFixed(2)})" opacity="0" class="lotus-petal"/>`;
+      const innerLen = len * 0.8;
+      petals += `<path d="M0,0 L0,${-innerLen}" stroke="rgba(255,255,255,0.4)" stroke-width="0.9" transform="translate(${tx},${ty}) rotate(${ang.toFixed(2)})" opacity="0" class="lotus-petal"/>`;
+    }
+    petals += `</g>`;
+  });
+  
+  petals += `<circle r="34" fill="rgba(255,218,165,.2)" class="lotus-pollen" opacity="0"/>`;
+  for(let i = 0; i < 16; i++) {
+    const a = (360 / 16) * i;
+    const rad = a * Math.PI / 180;
+    const sx = (Math.sin(rad) * 17).toFixed(2);
+    const sy = (-Math.cos(rad) * 17).toFixed(2);
+    petals += `<circle cx="${sx}" cy="${sy}" r="2.3" fill="url(#sg)" opacity="0" class="lotus-pollen"/>`;
+  }
+  petals += `<circle r="13" fill="url(#cg)" class="lotus-pollen" opacity="0"/>`;
+  petals += `<circle r="6.5" fill="#fffbe0" class="lotus-pollen" opacity="0"/>`;
+  petals += `<circle r="2.8" fill="white" class="lotus-pollen" opacity="0"/>`;
+  
+  lotusInner.innerHTML = `<g id="lotus-leaves">${leaves}</g><g id="lotus-petals">${petals}</g>`;
+}
+
+function buildStars() {
+  let h = '';
+  for(let i = 0; i < 138; i++) {
+    const x = (Math.random() * VW).toFixed(1);
+    const y = (Math.random() * VH).toFixed(1);
+    const r = (Math.random() * 1.25 + .22).toFixed(2);
+    const op = (Math.random() * .52 + .09).toFixed(2);
+    const dur = (2.4 + Math.random() * 3.2).toFixed(1);
+    const del = (Math.random() * 5.5).toFixed(1);
+    h += `<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(255,255,242,${op})" style="animation:twk ${dur}s ${del}s ease-in-out infinite alternate"/>`;
+  }
+  starsG.innerHTML = h;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  BACKGROUND & FIREFLY LOGIC
+// ═══════════════════════════════════════════════════════════
+const BG_DARK=[5,5,5], BG_TOP=[252,230,242], BG_BOT=[248,200,226];
+const BOKEH=[
+  {rx:.22,ry:.28,r:.38,c:'255,222,238'},{rx:.8, ry:.6, r:.3, c:'255,212,234'},
+  {rx:.5, ry:.88,r:.42,c:'255,228,244'},{rx:.1, ry:.7, r:.26,c:'255,218,240'},
+  {rx:.92,ry:.22,r:.24,c:'255,216,243'},
+];
+
+function renderBg(p) {
+  const w = bgCvs.width, h = bgCvs.height; 
+  bgCtx.clearRect(0, 0, w, h);
+  const tc = interpRGB(BG_DARK, BG_TOP, p);
+  const bc = interpRGB(BG_DARK, BG_BOT, p);
+  const gr = bgCtx.createLinearGradient(0, 0, 0, h); 
+  gr.addColorStop(0, `rgb(${tc})`); 
+  gr.addColorStop(1, `rgb(${bc})`);
+  bgCtx.fillStyle = gr; 
+  bgCtx.fillRect(0, 0, w, h);
+  
+  if(p > .04) {
+    const gp = clamp((p - .04) / .96, 0, 1);
+    const cx = w * .5, cy = h * .46;
+    const r2 = Math.max(w, h) * lerp(.08, .9, gp);
+    const lg = bgCtx.createRadialGradient(cx, cy, 0, cx, cy, r2);
+    lg.addColorStop(0, `rgba(255,245,210,${lerp(0,.48,gp)})`); 
+    lg.addColorStop(.28, `rgba(255,228,238,${lerp(0,.26,gp)})`);
+    lg.addColorStop(.62, `rgba(255,205,228,${lerp(0,.11,gp)})`); 
+    lg.addColorStop(1, `rgba(255,200,225,0)`);
+    bgCtx.fillStyle = lg; 
+    bgCtx.fillRect(0, 0, w, h);
+  }
+  if(p > .28) {
+    const bp = clamp((p - .28) / .72, 0, 1);
+    BOKEH.forEach(b => {
+      const cx2 = w * b.rx, cy2 = h * b.ry, r3 = Math.min(w, h) * b.r;
+      const lg2 = bgCtx.createRadialGradient(cx2, cy2, 0, cx2, cy2, r3);
+      lg2.addColorStop(0, `rgba(${b.c},${.12*bp})`);
+      lg2.addColorStop(.5, `rgba(${b.c},${.05*bp})`);
+      lg2.addColorStop(1, `rgba(${b.c},0)`);
+      bgCtx.fillStyle = lg2; 
+      bgCtx.fillRect(0, 0, w, h);
+    });
+  }
+  starsG.setAttribute('opacity', Math.max(0, 1 - p * 2.3).toString());
+}
+
+function pushTrail(sx,sy){
+  trail.push({x:sx,y:sy});
+  if(trail.length>MAX_TRAIL)trail.shift();
+}
+
+function renderTrail() {
+  const w = trailCvs.width, h = trailCvs.height; 
+  trailCtx.clearRect(0, 0, w, h);
+  for(let i = 1; i < trail.length; i++) {
+    const t = i / trail.length; 
+    trailCtx.beginPath(); 
+    trailCtx.moveTo(trail[i-1].x, trail[i-1].y); 
+    trailCtx.lineTo(trail[i].x, trail[i].y);
+    trailCtx.strokeStyle = `rgba(255,222,95,${t*t*.48})`; 
+    trailCtx.lineWidth = t * 2.8; 
+    trailCtx.lineCap = 'round'; 
+    trailCtx.stroke();
+  }
+}
+
+const WPT =[
+  {x:960, y:1160, t:0}, {x:840, y:840, t:0.85}, {x:680, y:700, t:1.6},
+  {x:720, y:555, t:2.3}, {x:930, y:480, t:2.95}, {x:1130, y:515, t:3.55},
+  {x:1200, y:618, t:4.1}, {x:1055, y:545, t:4.6}, {x:LX, y:LY, t:T_LAND}
+];
+
+function getFFPos(s) {
+  if (s >= T_LAND) return { x: LX, y: LY };
+  let w0 = WPT[0], w1 = WPT[1]; 
+  for(let i = 0; i < WPT.length - 1; i++) {
+    if(s >= WPT[i].t && s <= WPT[i+1].t) {
+      w0 = WPT[i]; 
+      w1 = WPT[i+1]; 
+      break;
+    }
+  }
+  const sp = clamp((s - w0.t) / (w1.t - w0.t), 0, 1);
+  const ep = easeInOut(sp);
+  const wm = 1 - clamp((s - (T_LAND - 1.1)) / 1.1, 0, 1);
+  return {
+    x: lerp(w0.x, w1.x, ep) + (Math.sin(s * 3.35) * 19 + Math.cos(s * 2.08) * 9) * wm, 
+    y: lerp(w0.y, w1.y, ep) + (Math.cos(s * 2.82) * 12 + Math.sin(s * 4.18) * 5) * wm
+  };
+}
+
+function applyBloom(p) {
+  lotusOuter.setAttribute('opacity', Math.min(1, p * 1.85).toString());
+  const baseScale = easeOutBack(clamp(p / .88, 0, 1));
+  const s = Math.max(0.001, baseScale * 1.08);
+  
+  if (currentPhase === 1) {
+    lotusInner.setAttribute('transform', `scale(${s.toFixed(4)})`);
+  }
+  
+  cachedLeaves.forEach(leaf => leaf.setAttribute('opacity', clamp(p * 2.5, 0, 1).toFixed(3)));
+  cachedPetals.forEach((pt, i) => {
+    const pp = clamp((p - i * .01) / (1 - i * .01), 0, 1); 
+    pt.setAttribute('opacity', (lerp(0, .94, easeOut(pp))).toFixed(3));
+  });
+  cachedPollen.forEach(pl => pl.setAttribute('opacity', clamp(p * 1.5, 0, 1).toFixed(3)));
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SCENE 1 LOOP
+// ═══════════════════════════════════════════════════════════
+function loop(ts) {
+  if (lastFrameTs !== null) sceneTime += (ts - lastFrameTs) / 1000; 
+  lastFrameTs = ts; 
+  const e = sceneTime;
+  
+  if (currentPhase === 1) {
+    if (e < T_LAND) {
+      const fp = getFFPos(e); 
+      fireflyG.setAttribute('transform', `translate(${fp.x.toFixed(2)},${fp.y.toFixed(2)})`);
+      const pulse = 1 + Math.sin(e * 3.85) * .24;
+      ffOuter.setAttribute('r', (22 * pulse).toFixed(2));
+      
+      const sp = svgToScreen(fp.x, fp.y);
+      pushTrail(sp.x, sp.y);
+      renderTrail();
+      
+      if (e - lastSparkle > (.7 + Math.random() * .35)) { 
+        sparkle(); lastSparkle = e; 
+      }
+    } else {
+      if (trail.length) { 
+        trail.length = 0; 
+        trailCtx.clearRect(0, 0, trailCvs.width, trailCvs.height); 
+      }
+    }
+  }
+
+  if (e >= T_LAND) { 
+    if (!bloomStarted) { 
+      bloomStarted = true; 
+      chime(); 
+    }
+    
+    const bp = clamp((e - T_LAND) / T_BLOOM, 0, 1); 
+    
+    if (bp < 0.6 && currentPhase === 1) {
+      const burstProgress = bp / 0.6;
+      const burstScale = 1 + (easeOut(burstProgress) * 20); 
+      const burstOpacity = 1 - easeOut(burstProgress);
+      fireflyG.setAttribute('transform', `translate(${LX},${LY}) scale(${burstScale.toFixed(2)})`);
+      fireflyG.setAttribute('opacity', burstOpacity.toFixed(3));
+    } else if (currentPhase === 1) {
+      fireflyG.setAttribute('opacity', '0');
+    }
+
+    applyBloom(bp);
+    
+    if (bp >= .6 && !cardShown) { 
+      cardShown = true; 
+      $('enter-card').classList.add('visible'); 
+    }
+  }
+  
+  if (e >= T_LAND && currentPhase === 1) { 
+    renderBg(clamp((e - T_LAND) / T_BG_DUR, 0, 1)); 
+  }
+  
+  rafId = requestAnimationFrame(loop);
+}
+
+function startScene() {
+  if (sceneStarted) return; 
+  sceneStarted = true; 
+  currentPhase = 1;
+  scene.classList.add('active'); 
+  resize(); 
+  renderBg(0); 
+  buildStars(); 
+  buildLotus();
+  
+  cachedLeaves = document.querySelectorAll('.lotus-leaf');
+  cachedPetals = document.querySelectorAll('.lotus-petal');
+  cachedPollen = document.querySelectorAll('.lotus-pollen');
+  
+  rafId = requestAnimationFrame(loop);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TRANSITION (PART 1 -> PART 2)
+// ═══════════════════════════════════════════════════════════
+function handleEnter() {
+  const btn = $('enter-btn');
+  btn.style.transform = 'scale(.95)';
+  btn.style.opacity = '0';
+  btn.style.pointerEvents = 'none';
+  
+  const wipe = $('green-wipe');
+  wipe.style.transform = 'scale(150)'; 
+  
+  setTimeout(() => {
+    currentPhase = 2; 
+    $('p2-top-msg').classList.add('visible');
+    $('p2-controls').classList.add('visible');
+  }, 1500); 
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PART 2 LOGIC
+// ═══════════════════════════════════════════════════════════
+let holdRaf = null, holdStart = 0, isHolding = false, isUnlocked = false; let rippleOsc, rippleLfo, rippleGain;
+
+function playWaterRipple() {
+  if (!audioCtx) return; if (audioCtx.state === 'suspended') audioCtx.resume();
+  rippleOsc = audioCtx.createOscillator(); rippleOsc.type = 'triangle';
+  rippleLfo = audioCtx.createOscillator(); rippleLfo.type = 'sine'; rippleLfo.frequency.value = 14; 
+  const lfoGain = audioCtx.createGain(); lfoGain.gain.value = 160; rippleLfo.connect(lfoGain); lfoGain.connect(rippleOsc.frequency); rippleOsc.frequency.value = 320;
+  rippleGain = audioCtx.createGain(); rippleGain.gain.setValueAtTime(0, audioCtx.currentTime); rippleGain.gain.linearRampToValueAtTime(0.06, audioCtx.currentTime + 0.15);
+  rippleOsc.connect(rippleGain); rippleGain.connect(audioCtx.destination); rippleOsc.start(); rippleLfo.start();
+}
+function stopWaterRipple() { if (rippleGain) { rippleGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.1); setTimeout(() => { if (rippleOsc) { rippleOsc.stop(); rippleLfo.stop(); } }, 150); } }
+function playWindZoomSound() {
+  if (!audioCtx) return;
+  const bufferSize = audioCtx.sampleRate * 4; const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate); const data = buffer.getChannelData(0);
+  for(let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+  const noise = audioCtx.createBufferSource(); noise.buffer = buffer;
+  const filter = audioCtx.createBiquadFilter(); filter.type = 'bandpass'; filter.Q.value = 1.8;
+  filter.frequency.setValueAtTime(300, audioCtx.currentTime); filter.frequency.exponentialRampToValueAtTime(2800, audioCtx.currentTime + 2); filter.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 3.5);
+  const gain = audioCtx.createGain(); gain.gain.setValueAtTime(0, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + 1.5); gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 3.5);
+  noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); noise.start();[523.25, 659.25, 783.99, 1046.50].forEach((f, i) => { const t = audioCtx.currentTime + (i * 0.05); let o = audioCtx.createOscillator(); let g = audioCtx.createGain(); o.connect(g); g.connect(audioCtx.destination); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.1, t + 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + 4); o.start(t); o.stop(t + 4); });
+}
+
+const p2Sensor = $('p2-sensor'), clipRect = $('clip-rect'), heartFill = $('heart-fill');
+function handleStart(e) { if (isUnlocked || isHolding) return; initAudio(); isHolding = true; holdStart = performance.now(); p2Sensor.classList.add('scanning'); heartFill.style.opacity = '1'; playWaterRipple(); holdRaf = requestAnimationFrame(updateHold); }
+function handleEnd(e) { if (isUnlocked || !isHolding) return; isHolding = false; p2Sensor.classList.remove('scanning'); stopWaterRipple(); cancelAnimationFrame(holdRaf); clipRect.setAttribute('y', 100); heartFill.style.opacity = '0'; }
+function updateHold(ts) {
+  if (!isHolding || isUnlocked) return;
+  let progress = Math.min((ts - holdStart) / 3000, 1);
+  clipRect.setAttribute('y', 100 - (progress * 100));
+  if (progress >= 1) triggerUnlockPart2(); else holdRaf = requestAnimationFrame(updateHold);
+}
+p2Sensor.addEventListener('touchstart', handleStart, {passive: true}); p2Sensor.addEventListener('mousedown', handleStart);
+window.addEventListener('touchend', handleEnd); window.addEventListener('mouseup', handleEnd); window.addEventListener('touchcancel', handleEnd);
+
+// ═══════════════════════════════════════════════════════════
+//  TRANSITION TO PART 3 (EXACT ORIGINAL LOGIC RESTORED)
+// ═══════════════════════════════════════════════════════════
+function triggerUnlockPart2() {
+  isUnlocked = true; currentPhase = 3; stopWaterRipple(); playWindZoomSound();
+  
+  $('p2-top-msg').classList.remove('visible');
+  $('p2-controls').classList.remove('visible');
+
+  // Exact original code for the main SVG popup
+  mainSvg.style.transition = 'transform 3.5s cubic-bezier(0.6, 0.05, 0.15, 1), opacity 2s ease 0.8s';
+  mainSvg.style.transform = 'translateZ(0) scale(4)';
+  mainSvg.style.opacity = '0';
+
+  // EXACT original code for petals rotation
+  const petals = document.getElementById('lotus-petals');
+  if(petals) {
+    petals.style.transition = 'transform 3.5s cubic-bezier(0.6, 0.05, 0.15, 1)';
+    petals.style.transform = 'rotate(360deg)';
+  }
+
+  setTimeout(() => { $('final-wipe').style.transform = 'scale(100)'; }, 400);
+
+  setTimeout(() => {
+    $('part3').classList.add('visible');
+    initPart3();
+  }, 2200); 
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PART 3 LOGIC
+// ═══════════════════════════════════════════════════════════
+let keyEl, lockEl, lockRect, isDraggingKey = false;
+let startX, startY, currentX = 0, currentY = 0;
+
+function initPart3() {
+  generateSparkles();
+  keyEl = $('drag-key'); lockEl = $('heart-lock-container');
+  keyEl.addEventListener('pointerdown', startDrag);
+  window.addEventListener('pointermove', drag);
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+}
+
+function generateSparkles() {
+  const container = $('p3-sparkles');
+  for(let i=0; i<30; i++) {
+    let sp = document.createElement('div'); sp.className = 'p3-sparkle';
+    sp.style.left = Math.random() * 100 + 'vw'; sp.style.top = Math.random() * 100 + 'vh';
+    sp.style.width = sp.style.height = (Math.random() * 3 + 1) + 'px';
+    sp.style.animationDuration = (Math.random() * 3 + 3) + 's'; sp.style.animationDelay = (Math.random() * 2) + 's';
+    container.appendChild(sp);
+  }
+}
+
+function startDrag(e) {
+  isDraggingKey = true; initAudio(); startDragSound();
+  startX = e.clientX - currentX; startY = e.clientY - currentY;
+  keyEl.style.cursor = 'grabbing'; keyEl.style.transition = 'none';
+}
+
+function drag(e) {
+  if (!isDraggingKey) return; e.preventDefault();
+  currentX = e.clientX - startX; currentY = e.clientY - startY;
+  keyEl.style.transform = `translate(${currentX}px, ${currentY}px) scale(1.15)`;
+  lockRect = lockEl.getBoundingClientRect(); let keyRect = keyEl.getBoundingClientRect();
+  if (isOverlap(keyRect, lockRect)) lockEl.classList.add('wiggling'); else lockEl.classList.remove('wiggling');
+}
+
+function endDrag(e) {
+  if (!isDraggingKey) return; isDraggingKey = false; stopDragSound();
+  keyEl.style.cursor = 'grab'; lockRect = lockEl.getBoundingClientRect(); let keyRect = keyEl.getBoundingClientRect();
+  
+  if (isOverlap(keyRect, lockRect)) {
+    triggerEnvelopeUnlock();
+  } else {
+    currentX = 0; currentY = 0; keyEl.style.transition = 'transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)';
+    keyEl.style.transform = `translate(0px, 0px) scale(1)`; lockEl.classList.remove('wiggling');
+    setTimeout(() => { keyEl.style.transition = 'background 0.2s, transform 0.2s'; }, 450);
+  }
+}
+
+function isOverlap(rect1, rect2) { return !(rect1.right < rect2.left || rect1.left > rect2.right || rect1.bottom < rect2.top || rect1.top > rect2.bottom); }
+
+function triggerEnvelopeUnlock() {
+  keyEl.removeEventListener('pointerdown', startDrag); window.removeEventListener('pointermove', drag);
+  window.removeEventListener('pointerup', endDrag); window.removeEventListener('pointercancel', endDrag);
+  
+  playUnlockPop();
+  
+  keyEl.style.transition = 'all 0.3s ease'; keyEl.style.transform = `translate(${currentX}px, ${currentY}px) scale(0)`; keyEl.style.opacity = '0';
+  lockEl.classList.add('popping');
+  
+  $('p3-hint-wrapper').style.opacity = '0';
+  
+  setTimeout(() => { playPaperSwish(); $('env-flap').classList.add('open'); }, 600);
+
+  setTimeout(() => {
+    playRevealChime();
+    $('letter-card').classList.add('slide-up');
+  }, 1200);
+
+  setTimeout(() => { $('envelope-scaler').classList.add('fade-down'); }, 2000);
+
+  setTimeout(() => { $('letter-card').classList.remove('slide-up'); $('letter-card').classList.add('revealed'); }, 2400);
+}
+
+function triggerPart4() {
+  alert("Transition to Section 4 initiated!");
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('resize', () => { resize(); checkOrientation(); }, {passive: true});
+window.addEventListener('orientationchange', () => setTimeout(() => { resize(); checkOrientation(); }, 320), {passive: true});
+checkOrientation();
+</script>
+</body>
+</html>
